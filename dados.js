@@ -521,7 +521,7 @@ window.DADOS = {
     "Rxfael"
    ],
    "em": 1798674947330,
-   "foto": null
+   "foto": "myasmfpeq3.png"
   }
  ]
 };
