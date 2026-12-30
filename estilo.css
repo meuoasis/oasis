@@ -181,8 +181,6 @@ body[data-aba=inicio] main { padding-bottom: 48px; }
 .palco:hover .holo, .palco.pegando .holo { opacity: 1; }
 
 /* ---- minecraft ---- */
-.mc-ip { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: -16px; }
-.mc-ip code { font: 600 1.25rem/1 ui-monospace, Consolas, monospace; color: var(--quente); }
 .mc-nota { margin-top: 12px; color: var(--cinza); font-size: .9375rem; }
 .mc-agora { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 24px; }
 .mc-agora li { display: flex; align-items: center; gap: 8px; }

@@ -1,7 +1,20 @@
 // Página #/minecraft: quem está jogando, horas de cada pessoa e a skin em 3D de quem vinculou a conta.
 // Os dados vêm do ramo mc-dados do repositório, que o bot atualiza.
 (() => {
-  const FONTE = window.MC_FONTE || 'https://raw.githubusercontent.com/meuoasis/oasis/mc-dados/minecraft.json';
+  // a API do GitHub mostra a mudança em até 1 minuto; o endereço "raw" (reserva) demora uns 5
+  const FONTES = window.MC_FONTE
+    ? [[window.MC_FONTE]]
+    : [
+        ['https://api.github.com/repos/meuoasis/oasis/contents/minecraft.json?ref=mc-dados', { headers: { Accept: 'application/vnd.github.raw+json' } }],
+        ['https://raw.githubusercontent.com/meuoasis/oasis/mc-dados/minecraft.json'],
+      ];
+  async function ler() {
+    for (const [url, opcoes] of FONTES) {
+      const r = await fetch(url, opcoes).catch(() => null);
+      if (r?.ok) return r.json();
+    }
+    throw new Error('sem dados');
+  }
   const VELHO = 20 * 60_000; // sem notícias há mais que isso: servidor desligado
   const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -93,15 +106,8 @@
     const quem = (p) => p.discord?.nome || p.nick;
     const vinculados = d.jogadores.filter((p) => p.discord);
 
-    const copiar = el('button', { class: 'botao claro', type: 'button' }, 'Copiar IP');
-    copiar.onclick = async () => {
-      const ok = await navigator.clipboard.writeText(d.ip).then(() => true, () => false);
-      copiar.textContent = ok ? 'IP copiado' : 'Não consegui copiar';
-      setTimeout(() => (copiar.textContent = 'Copiar IP'), 2000);
-    };
     const agora = el('section', { class: 'secao' },
       el('h2', {}, fora ? 'Servidor sem sinal' : online.length === 0 ? 'Ninguém jogando agora' : online.length === 1 ? '1 pessoa jogando agora' : `${online.length} pessoas jogando agora`),
-      el('p', { class: 'mc-ip' }, el('code', {}, d.ip), copiar),
       el('p', { class: 'mc-nota' }, `${d.versao ? `Versão ${d.versao}. ` : ''}${d.max ? `Até ${d.max} pessoas. ` : ''}Atualizado às ${new Date(d.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`),
       online.length ? el('ul', { class: 'mc-agora' }, online.map((p) => el('li', {}, el('i', {}), quem(p), quem(p) !== p.nick ? el('small', {}, p.nick) : null))) : null);
 
@@ -128,9 +134,8 @@
       if (saida.isConnected) apareceu = true;
       else if (apareceu) return clearInterval(relogio); // a página trocou
       try {
-        const r = await fetch(`${FONTE}?t=${Math.floor(Date.now() / 60_000)}`, { cache: 'no-store' });
-        if (!r.ok) throw new Error(r.status);
-        const d = await r.json();
+        const d = await ler();
+        if (visto != null && d.em < Number(visto.split('|')[0])) return; // a reserva pode estar atrasada
         const marca = `${d.em}|${Date.now() - d.em > VELHO}`;
         if (marca !== visto) saida.replaceChildren(...conteudo(el, d));
         visto = marca;
@@ -138,7 +143,7 @@
         if (visto == null) saida.replaceChildren(el('p', { class: 'vazio' }, 'Ainda não há dados do servidor. Volte daqui a pouco.'));
       }
     };
-    const relogio = setInterval(buscar, 60_000);
+    const relogio = setInterval(buscar, 75_000); // o GitHub aceita 60 consultas por hora de cada visitante
     buscar();
     return ['Minecraft', 'minecraft', topo('Minecraft', 'O Oasis Survival: quem está no servidor e quanto cada um já jogou.'), saida];
   };
