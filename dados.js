@@ -523,19 +523,6 @@ window.DADOS = {
    ],
    "em": 1798674999991,
    "foto": null
-  },
-  {
-   "id": "myasmfpeq3",
-   "nick": "ikzera",
-   "texto": "Testando :)",
-   "mundo": "Superfície",
-   "perto": [
-    "MASTER",
-    "TheProSkills",
-    "Rxfael"
-   ],
-   "em": 1798674947330,
-   "foto": "myasmfpeq3.png"
   }
  ]
 };
