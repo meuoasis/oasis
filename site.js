@@ -1,4 +1,4 @@
-// Páginas: #/ (o Oasis) · #/membros · #/medalhas · #/minecraft · #/m/<medalha> · #/u/<membro> · #/eu (perfil de quem entrou)
+// Páginas: #/ (o Oasis) · #/membros · #/medalhas · #/minecraft · #/memorias · #/m/<medalha> · #/u/<membro> · #/eu (perfil de quem entrou)
 (() => {
   const RAR = { comum: 'Comum', rara: 'Rara', lendaria: 'Lendária', reliquia: 'Relíquia' };
   const PLURAL = { comum: 'Comuns', rara: 'Raras', lendaria: 'Lendárias', reliquia: 'Relíquias' };
@@ -627,11 +627,25 @@
     document.getElementById('conta').replaceChildren(p ? el('a', { class: 'eu', href: '#/eu', 'aria-current': aba === 'eu' ? 'page' : null }, avatar(p), el('span', {}, 'Meu perfil')) : botaoEntrar('Entrar', 'claro'));
   }
 
+  function telaMemorias() {
+    const lista = D.memorias ?? [];
+    const data = (em) => new Date(em).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const mural = lista.length
+      ? el('ul', { class: 'mural' }, lista.map((m) => el('li', {},
+          m.foto ? el('a', { href: `memorias/${m.foto}`, target: '_blank', rel: 'noopener' }, el('img', { src: `memorias/${m.foto}`, alt: m.texto, loading: 'lazy' })) : null,
+          el('blockquote', {}, m.texto),
+          el('p', {}, el('strong', {}, m.nick), m.perto.length ? ` com ${m.perto.join(', ')}` : ''),
+          el('small', {}, `${data(m.em)} · ${m.mundo}`))))
+      : el('p', { class: 'vazio' }, 'Nenhuma memória ainda. No Minecraft, escreva /memoria e conte o que aconteceu.');
+    return ['Memórias', 'memorias', topo('Memórias', 'Momentos do Oasis Survival, guardados por quem estava lá.'), mural];
+  }
+
   function rota() {
     const [, tipo, id] = location.hash.split('/');
     if (tipo === 'membros') return telaMembros();
     if (tipo === 'medalhas') return telaMedalhas();
     if (tipo === 'eu') return telaEu();
+    if (tipo === 'memorias') return telaMemorias();
     if (tipo === 'minecraft') return window.telaMinecraft({ el, topo });
     const m = tipo === 'm' && medalhas.find((x) => x.id === decodeURIComponent(id || ''));
     if (m) return telaMedalha(m);

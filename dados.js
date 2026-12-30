@@ -508,5 +508,6 @@ window.DADOS = {
    "entrou": "2025-01-31",
    "destaques": []
   }
- ]
+ ],
+ "memorias": []
 };
