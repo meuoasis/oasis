@@ -509,5 +509,19 @@ window.DADOS = {
    "destaques": []
   }
  ],
- "memorias": []
+ "memorias": [
+  {
+   "id": "myasmfpeq3",
+   "nick": "ikzera",
+   "texto": "Testando :)",
+   "mundo": "Superfície",
+   "perto": [
+    "MASTER",
+    "TheProSkills",
+    "Rxfael"
+   ],
+   "em": 1798674947330,
+   "foto": null
+  }
+ ]
 };
