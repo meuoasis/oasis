@@ -100,6 +100,26 @@
     return palco;
   }
 
+  // ícones do próprio jogo: nem todo item tem textura com o mesmo nome, então tenta algumas
+  const TEXTURAS = 'https://assets.mcasset.cloud/26.4.1/assets/minecraft/textures';
+  function icone(el, nome) {
+    const caminhos = nome ? [`item/${nome}`, `block/${nome}`, `block/${nome}_front`, `block/${nome}_side`, `block/${nome}_top`, `item/${nome}_00`] : [];
+    const caixinha = el('span', { class: 'mc-icone', 'aria-hidden': 'true' }, '★');
+    const img = el('img', { alt: '', loading: 'lazy' });
+    let i = 0;
+    img.onload = () => caixinha.replaceChildren(img);
+    img.onerror = () => ++i < caminhos.length && (img.src = `${TEXTURAS}/${caminhos[i]}.png`);
+    if (caminhos.length) {
+      img.loading = 'eager';
+      img.src = `${TEXTURAS}/${caminhos[0]}.png`;
+    }
+    return caixinha;
+  }
+  const conquistas = (el, p) =>
+    p.conquistas?.length
+      ? el('ul', { class: 'mc-conquistas', 'aria-label': 'Últimas conquistas' }, p.conquistas.map((c) => el('li', { class: c.quadro, title: c.descricao }, icone(el, c.icone), el('span', {}, c.titulo))))
+      : null;
+
   function conteudo(el, d) {
     const fora = Date.now() - d.em > VELHO;
     const online = fora ? [] : d.jogadores.filter((p) => p.online);
@@ -116,7 +136,8 @@
           el('ul', { class: 'mc-grade' }, vinculados.map((p) => el('li', { class: online.includes(p) ? 'ligado' : null },
             boneco(el, p),
             el('a', { href: `#/u/${p.discord.id}`, class: 'mc-quem' }, el('img', { class: 'avatar', src: p.discord.avatar, alt: '' }), el('span', {}, el('strong', {}, p.discord.nome), el('small', {}, p.nick))),
-            el('span', { class: 'mc-horas' }, horas(p.minutos))))))
+            el('span', { class: 'mc-horas' }, horas(p.minutos)),
+            conquistas(el, p)))))
       : null;
 
     const maior = Math.max(1, ...d.jogadores.map((p) => p.minutos));
