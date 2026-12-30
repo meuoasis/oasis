@@ -206,6 +206,11 @@ body[data-aba=inicio] main { padding-bottom: 48px; }
 .mc-conquistas .goal .mc-icone { border-color: #8fb0ff; }
 .mc-conquistas .challenge .mc-icone { border-color: #c58bff; }
 .mc-icone img { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; }
+.mc-abas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.mc-abas button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--fio); border-radius: 999px; background: none; color: var(--cinza); font: inherit; cursor: pointer; }
+.mc-abas button[aria-pressed="true"] { border-color: #f4a273; color: #ece8df; }
+.mc-nome { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mc-nome img { flex: none; image-rendering: pixelated; }
 .mc-ranking { margin: 0; padding: 0; list-style: none; counter-reset: mc; }
 .mc-ranking li { counter-increment: mc; display: grid; grid-template-columns: 32px minmax(0, 220px) minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 48px; border-bottom: 1px solid var(--fio); }
 .mc-ranking li::before { content: counter(mc); color: var(--cinza); font-family: var(--titulo); }

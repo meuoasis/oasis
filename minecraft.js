@@ -120,6 +120,34 @@
       ? el('ul', { class: 'mc-conquistas', 'aria-label': 'Últimas conquistas' }, p.conquistas.map((c) => el('li', { class: c.quadro, title: c.descricao }, icone(el, c.icone), el('span', {}, c.titulo))))
       : null;
 
+  const TOPS = [['minutos', 'Horas jogadas', horas], ['mortes', 'Mortes'], ['mobs', 'Mobs derrotados'], ['blocos', 'Blocos minerados']];
+  let escolhido = 'minutos'; // continua valendo quando a página se atualiza
+  const cabeca = (p) => `https://mc-heads.net/avatar/${p.skin?.split('/').pop() || 'MHF_Steve'}/48`;
+
+  function classificacao(el, d, quem) {
+    const caixa = el('section', { class: 'secao' });
+    const desenhar = () => {
+      const [chave, , escrever = (v) => v.toLocaleString('pt-BR')] = TOPS.find((t) => t[0] === escolhido);
+      const lista = [...d.jogadores].sort((a, b) => (b[chave] ?? 0) - (a[chave] ?? 0) || a.nick.localeCompare(b.nick));
+      const maior = Math.max(1, ...lista.map((p) => p[chave] ?? 0));
+      const abas = el('div', { class: 'mc-abas', role: 'group', 'aria-label': 'O que comparar' }, TOPS.map(([k, nome]) => {
+        const b = el('button', { type: 'button', 'aria-pressed': String(k === escolhido) }, nome);
+        b.onclick = () => {
+          escolhido = k;
+          desenhar();
+          caixa.querySelector('[aria-pressed="true"]').focus();
+        };
+        return b;
+      }));
+      caixa.replaceChildren(el('h2', {}, 'Ranking'), abas,
+        lista.length
+          ? el('ol', { class: 'mc-ranking' }, lista.map((p) => el('li', {}, el('span', { class: 'mc-nome' }, el('img', { src: cabeca(p), alt: '', width: 24, height: 24, loading: 'lazy' }), quem(p)), el('span', { class: 'mc-barra' }, el('span', { style: `width:${(100 * (p[chave] ?? 0)) / maior}%` })), el('span', { class: 'mc-horas' }, escrever(p[chave] ?? 0)))))
+          : el('p', { class: 'vazio' }, 'Ninguém jogou ainda.'));
+    };
+    desenhar();
+    return caixa;
+  }
+
   function conteudo(el, d) {
     const fora = Date.now() - d.em > VELHO;
     const online = fora ? [] : d.jogadores.filter((p) => p.online);
@@ -140,11 +168,7 @@
             conquistas(el, p)))))
       : null;
 
-    const maior = Math.max(1, ...d.jogadores.map((p) => p.minutos));
-    const ranking = el('section', { class: 'secao' }, el('h2', {}, 'Horas jogadas'),
-      d.jogadores.length
-        ? el('ol', { class: 'mc-ranking' }, d.jogadores.map((p) => el('li', {}, el('span', { class: 'mc-nome' }, quem(p)), el('span', { class: 'mc-barra' }, el('span', { style: `width:${(100 * p.minutos) / maior}%` })), el('span', { class: 'mc-horas' }, horas(p.minutos)))))
-        : el('p', { class: 'vazio' }, 'Ninguém jogou ainda.'));
+    const ranking = classificacao(el, d, quem);
     return [agora, personagens, ranking].filter(Boolean);
   }
 

@@ -487,7 +487,7 @@ window.DADOS = {
   },
   {
    "id": "921479376061755442",
-   "nome": "Ling Estilingue",
+   "nome": "Ling Etilingue",
    "avatar": "https://cdn.discordapp.com/avatars/921479376061755442/46ae6e90e3fd86aa2615548da7eb1a0e.png?size=256",
    "medalhas": [
     "maveon-5ixn",
