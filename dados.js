@@ -511,6 +511,20 @@ window.DADOS = {
  ],
  "memorias": [
   {
+   "id": "myasnkc7ng",
+   "nick": "TheProSkills",
+   "texto": "eu testei",
+   "mundo": "Superfície",
+   "perto": [
+    "MASTER",
+    "ikzera",
+    "Rxfael",
+    "Dovaskiin"
+   ],
+   "em": 1798674999991,
+   "foto": null
+  },
+  {
    "id": "myasmfpeq3",
    "nick": "ikzera",
    "texto": "Testando :)",
