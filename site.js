@@ -1,4 +1,4 @@
-// Páginas: #/ (o Oasis) · #/membros · #/medalhas · #/m/<medalha> · #/u/<membro> · #/eu (perfil de quem entrou)
+// Páginas: #/ (o Oasis) · #/membros · #/medalhas · #/minecraft · #/m/<medalha> · #/u/<membro> · #/eu (perfil de quem entrou)
 (() => {
   const RAR = { comum: 'Comum', rara: 'Rara', lendaria: 'Lendária', reliquia: 'Relíquia' };
   const PLURAL = { comum: 'Comuns', rara: 'Raras', lendaria: 'Lendárias', reliquia: 'Relíquias' };
@@ -632,6 +632,7 @@
     if (tipo === 'membros') return telaMembros();
     if (tipo === 'medalhas') return telaMedalhas();
     if (tipo === 'eu') return telaEu();
+    if (tipo === 'minecraft') return window.telaMinecraft({ el, topo });
     const m = tipo === 'm' && medalhas.find((x) => x.id === decodeURIComponent(id || ''));
     if (m) return telaMedalha(m);
     const p = tipo === 'u' && membros.find((x) => x.id === id);

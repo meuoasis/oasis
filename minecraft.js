@@ -1,0 +1,145 @@
+// Página #/minecraft: quem está jogando, horas de cada pessoa e a skin em 3D de quem vinculou a conta.
+// Os dados vêm do ramo mc-dados do repositório, que o bot atualiza.
+(() => {
+  const FONTE = window.MC_FONTE || 'https://raw.githubusercontent.com/meuoasis/oasis/mc-dados/minecraft.json';
+  const VELHO = 20 * 60_000; // sem notícias há mais que isso: servidor desligado
+  const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const horas = (min) => (min < 60 ? `${min} min` : `${Math.floor(min / 60).toLocaleString('pt-BR')} h ${String(min % 60).padStart(2, '0')} min`);
+
+  // ---- o boneco: seis caixas, cada face recortada da textura da skin ----
+  // [u, v, largura, altura, fundo] na textura, e o centro da caixa em relação ao meio do boneco
+  function partes(fino, antiga) {
+    const b = fino ? 3 : 4, braco = 4 + b / 2;
+    return [
+      { uv: [0, 0], d: [8, 8, 8], em: [0, -12], capa: [32, 0] },
+      { uv: [16, 16], d: [8, 12, 4], em: [0, -2], capa: antiga ? null : [16, 32] },
+      { uv: [40, 16], d: [b, 12, 4], em: [-braco, -2], capa: antiga ? null : [40, 32] },
+      { uv: antiga ? [40, 16] : [32, 48], d: [b, 12, 4], em: [braco, -2], capa: antiga ? null : [48, 48], espelho: antiga },
+      { uv: [0, 16], d: [4, 12, 4], em: [-2, 10], capa: antiga ? null : [0, 32] },
+      { uv: antiga ? [0, 16] : [16, 48], d: [4, 12, 4], em: [2, 10], capa: antiga ? null : [0, 48], espelho: antiga },
+    ];
+  }
+
+  // sem skin: um boneco liso, com as cores do site
+  const LISO = ['#c9b8a6', '#f4a273', '#f4a273', '#f4a273', '#4a4570', '#4a4570'];
+
+  function caixa(el, [u, v], [w, h, d], em, S, skin, alturaTextura, cor, folga, espelho) {
+    const cx = el('span', { class: 'mc-caixa' });
+    cx.style.transform = `translate3d(${em[0] * S}px, ${em[1] * S}px, 0) scale3d(${(w + folga) / w}, ${(h + folga) / h}, ${(d + folga) / d})`;
+    const faces = [
+      // nome, x, y, largura, altura, giro, distância, sombra
+      ['frente', u + d, v + d, w, h, '', d / 2, 1],
+      ['costas', u + 2 * d + w, v + d, w, h, 'rotateY(180deg)', d / 2, 0.8],
+      ['direita', u, v + d, d, h, 'rotateY(-90deg)', w / 2, 0.85],
+      ['esquerda', u + d + w, v + d, d, h, 'rotateY(90deg)', w / 2, 0.85],
+      ['topo', u + d, v, w, d, 'rotateX(90deg)', h / 2, 1.08],
+      ['base', u + d + w, v, w, d, 'rotateX(-90deg)', h / 2, 0.65],
+    ];
+    for (const [nome, x, y, fw, fh, giro, z, luz] of faces) {
+      const f = el('span', { class: `mc-face ${nome}` });
+      Object.assign(f.style, {
+        width: `${fw * S}px`,
+        height: `${fh * S}px`,
+        margin: `${(-fh * S) / 2}px 0 0 ${(-fw * S) / 2}px`,
+        transform: `${giro} translateZ(${z * S}px)${espelho ? ' scaleX(-1)' : ''}`,
+        filter: `brightness(${luz})`,
+      });
+      if (skin) Object.assign(f.style, { backgroundImage: `url("${skin}")`, backgroundSize: `${64 * S}px ${alturaTextura * S}px`, backgroundPosition: `${-x * S}px ${-y * S}px` });
+      else f.style.backgroundColor = cor;
+      cx.append(f);
+    }
+    return cx;
+  }
+
+  function boneco(el, p, S = 5) {
+    const corpo = el('span', { class: `mc-corpo${calmo() ? ' parado' : ''}` });
+    const montar = (skin, altura) => {
+      corpo.replaceChildren();
+      partes(skin && p.fino, altura === 32).forEach((q, i) => {
+        corpo.append(caixa(el, q.uv, q.d, q.em, S, skin, altura, LISO[i], 0, q.espelho));
+        // a segunda camada (cabelo, casaco) é um pouco maior que a caixa de baixo
+        if (skin && q.capa) corpo.append(caixa(el, q.capa, q.d, q.em, S, skin, altura, null, i ? 0.5 : 1, false));
+      });
+    };
+    montar(null, 64);
+    if (p.skin) {
+      const img = new Image();
+      img.onload = () => montar(p.skin, img.naturalHeight === img.naturalWidth / 2 ? 32 : 64);
+      img.src = p.skin;
+    }
+    const palco = el('div', { class: 'mc-palco', role: 'img', 'aria-label': `Personagem de ${p.nick} em 3D. Arraste para girar.` }, corpo);
+    // arrastar para girar
+    let de = null, angulo = -25;
+    palco.onpointerdown = (e) => {
+      de = e.clientX;
+      corpo.classList.add('parado');
+      palco.setPointerCapture(e.pointerId);
+      corpo.style.transform = `rotateX(-8deg) rotateY(${angulo}deg)`;
+    };
+    palco.onpointermove = (e) => {
+      if (de == null) return;
+      angulo += (e.clientX - de) * 0.8;
+      de = e.clientX;
+      corpo.style.transform = `rotateX(-8deg) rotateY(${angulo}deg)`;
+    };
+    palco.onpointerup = palco.onpointercancel = () => (de = null);
+    return palco;
+  }
+
+  function conteudo(el, d) {
+    const fora = Date.now() - d.em > VELHO;
+    const online = fora ? [] : d.jogadores.filter((p) => p.online);
+    const quem = (p) => p.discord?.nome || p.nick;
+    const vinculados = d.jogadores.filter((p) => p.discord);
+
+    const copiar = el('button', { class: 'botao claro', type: 'button' }, 'Copiar IP');
+    copiar.onclick = async () => {
+      const ok = await navigator.clipboard.writeText(d.ip).then(() => true, () => false);
+      copiar.textContent = ok ? 'IP copiado' : 'Não consegui copiar';
+      setTimeout(() => (copiar.textContent = 'Copiar IP'), 2000);
+    };
+    const agora = el('section', { class: 'secao' },
+      el('h2', {}, fora ? 'Servidor sem sinal' : online.length === 0 ? 'Ninguém jogando agora' : online.length === 1 ? '1 pessoa jogando agora' : `${online.length} pessoas jogando agora`),
+      el('p', { class: 'mc-ip' }, el('code', {}, d.ip), copiar),
+      el('p', { class: 'mc-nota' }, `${d.versao ? `Versão ${d.versao}. ` : ''}${d.max ? `Até ${d.max} pessoas. ` : ''}Atualizado às ${new Date(d.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`),
+      online.length ? el('ul', { class: 'mc-agora' }, online.map((p) => el('li', {}, el('i', {}), quem(p), quem(p) !== p.nick ? el('small', {}, p.nick) : null))) : null);
+
+    const personagens = vinculados.length
+      ? el('section', { class: 'secao' }, el('h2', {}, 'Personagens'),
+          el('ul', { class: 'mc-grade' }, vinculados.map((p) => el('li', { class: online.includes(p) ? 'ligado' : null },
+            boneco(el, p),
+            el('a', { href: `#/u/${p.discord.id}`, class: 'mc-quem' }, el('img', { class: 'avatar', src: p.discord.avatar, alt: '' }), el('span', {}, el('strong', {}, p.discord.nome), el('small', {}, p.nick))),
+            el('span', { class: 'mc-horas' }, horas(p.minutos))))))
+      : null;
+
+    const maior = Math.max(1, ...d.jogadores.map((p) => p.minutos));
+    const ranking = el('section', { class: 'secao' }, el('h2', {}, 'Horas jogadas'),
+      d.jogadores.length
+        ? el('ol', { class: 'mc-ranking' }, d.jogadores.map((p) => el('li', {}, el('span', { class: 'mc-nome' }, quem(p)), el('span', { class: 'mc-barra' }, el('span', { style: `width:${(100 * p.minutos) / maior}%` })), el('span', { class: 'mc-horas' }, horas(p.minutos)))))
+        : el('p', { class: 'vazio' }, 'Ninguém jogou ainda.'));
+    return [agora, personagens, ranking].filter(Boolean);
+  }
+
+  window.telaMinecraft = ({ el, topo }) => {
+    const saida = el('div', { 'aria-live': 'polite' }, el('p', { class: 'vazio' }, 'Carregando o servidor...'));
+    let visto = null, apareceu = false;
+    const buscar = async () => {
+      if (saida.isConnected) apareceu = true;
+      else if (apareceu) return clearInterval(relogio); // a página trocou
+      try {
+        const r = await fetch(`${FONTE}?t=${Math.floor(Date.now() / 60_000)}`, { cache: 'no-store' });
+        if (!r.ok) throw new Error(r.status);
+        const d = await r.json();
+        const marca = `${d.em}|${Date.now() - d.em > VELHO}`;
+        if (marca !== visto) saida.replaceChildren(...conteudo(el, d));
+        visto = marca;
+      } catch {
+        if (visto == null) saida.replaceChildren(el('p', { class: 'vazio' }, 'Ainda não há dados do servidor. Volte daqui a pouco.'));
+      }
+    };
+    const relogio = setInterval(buscar, 60_000);
+    buscar();
+    return ['Minecraft', 'minecraft', topo('Minecraft', 'O Oasis Survival: quem está no servidor e quanto cada um já jogou.'), saida];
+  };
+})();
