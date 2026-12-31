@@ -223,7 +223,7 @@ window.DADOS = {
   {
    "id": "278570423275356162",
    "nome": "Watanabo",
-   "avatar": "https://cdn.discordapp.com/avatars/278570423275356162/aa2e72eb24c009e159574483d2e9cd70.png?size=256",
+   "avatar": "https://cdn.discordapp.com/avatars/278570423275356162/22e3be9eeb8add59e11fe87a0a03d58a.png?size=256",
    "medalhas": [
     "oasis-rewind-2026-17bt"
    ],
