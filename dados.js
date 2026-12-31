@@ -447,6 +447,7 @@ window.DADOS = {
    "avatar": "https://cdn.discordapp.com/avatars/737785998120845323/90ba23b0ce6c2a37b270bb8179fdca18.png?size=256",
    "medalhas": [
     "brasil-2026-8ou8",
+    "brujaria-bdgl",
     "eleicoes-2022-ucmp",
     "oasis-rewind-2023-0oea",
     "oasis-rewind-2026-17bt",
