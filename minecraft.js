@@ -120,29 +120,53 @@
       ? el('ul', { class: 'mc-conquistas', 'aria-label': 'Últimas conquistas' }, p.conquistas.map((c) => el('li', { class: c.quadro, title: c.descricao }, icone(el, c.icone), el('span', {}, c.titulo))))
       : null;
 
-  const TOPS = [['minutos', 'Horas jogadas', horas], ['mortes', 'Mortes'], ['mobs', 'Mobs derrotados'], ['blocos', 'Blocos minerados']];
+  const n = (v) => v.toLocaleString('pt-BR');
+  const distancia = (m) => (m < 1000 ? `${m} m` : `${(m / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`);
+  // [chave, nome, ícone do jogo, como escrever]
+  const TOPS = [
+    ['minutos', 'Horas jogadas', 'clock_00', horas],
+    ['blocos', 'Blocos minerados', 'iron_pickaxe', n],
+    ['diamantes', 'Diamantes minerados', 'diamond', n],
+    ['mobs', 'Mobs derrotados', 'iron_sword', n],
+    ['distancia', 'Distância percorrida', 'leather_boots', distancia],
+    ['vivo', 'Tempo sem morrer', 'totem_of_undying', horas],
+    ['peixes', 'Peixes pescados', 'fishing_rod', n],
+    ['animais', 'Animais criados', 'wheat', n],
+    ['trocas', 'Trocas com aldeões', 'emerald', n],
+    ['mortes', 'Mortes', 'bone', n],
+  ];
   let escolhido = 'minutos'; // continua valendo quando a página se atualiza
-  const cabeca = (p) => `https://mc-heads.net/avatar/${p.skin?.split('/').pop() || 'MHF_Steve'}/48`;
+  const cabeca = (p, lado = 48) => `https://mc-heads.net/avatar/${p.skin?.split('/').pop() || 'MHF_Steve'}/${lado}`;
 
+  /** Os campeões de todas as categorias; tocar num cartão abre o pódio e a lista dela. */
   function classificacao(el, d, quem) {
     const caixa = el('section', { class: 'secao' });
+    const ordem = (chave) => d.jogadores.filter((p) => (p[chave] ?? 0) > 0).sort((a, b) => b[chave] - a[chave] || a.nick.localeCompare(b.nick));
+    const rosto = (p, lado) => el('img', { src: cabeca(p, lado * 2), alt: '', width: lado, height: lado, loading: 'lazy' });
     const desenhar = () => {
-      const [chave, , escrever = (v) => v.toLocaleString('pt-BR')] = TOPS.find((t) => t[0] === escolhido);
-      const lista = [...d.jogadores].sort((a, b) => (b[chave] ?? 0) - (a[chave] ?? 0) || a.nick.localeCompare(b.nick));
-      const maior = Math.max(1, ...lista.map((p) => p[chave] ?? 0));
-      const abas = el('div', { class: 'mc-abas', role: 'group', 'aria-label': 'O que comparar' }, TOPS.map(([k, nome]) => {
-        const b = el('button', { type: 'button', 'aria-pressed': String(k === escolhido) }, nome);
+      const cartoes = el('div', { class: 'mc-campeoes', role: 'group', 'aria-label': 'Categorias' }, TOPS.map(([chave, nome, item, escrever]) => {
+        const [p] = ordem(chave);
+        const b = el('button', { type: 'button', 'aria-pressed': String(chave === escolhido) },
+          el('span', { class: 'mc-titulo' }, icone(el, item), nome),
+          p ? el('span', { class: 'mc-lider' }, rosto(p, 32), el('strong', {}, quem(p))) : el('span', { class: 'mc-lider' }, 'Ninguém ainda'),
+          p ? el('span', { class: 'mc-valor' }, escrever(p[chave])) : null);
         b.onclick = () => {
-          escolhido = k;
+          escolhido = chave;
           desenhar();
-          caixa.querySelector('[aria-pressed="true"]').focus();
+          caixa.querySelector('.mc-campeoes [aria-pressed="true"]').focus();
         };
         return b;
       }));
-      caixa.replaceChildren(el('h2', {}, 'Ranking'), abas,
-        lista.length
-          ? el('ol', { class: 'mc-ranking' }, lista.map((p) => el('li', {}, el('span', { class: 'mc-nome' }, el('img', { src: cabeca(p), alt: '', width: 24, height: 24, loading: 'lazy' }), quem(p)), el('span', { class: 'mc-barra' }, el('span', { style: `width:${(100 * (p[chave] ?? 0)) / maior}%` })), el('span', { class: 'mc-horas' }, escrever(p[chave] ?? 0)))))
-          : el('p', { class: 'vazio' }, 'Ninguém jogou ainda.'));
+      const [chave, nome, , escrever] = TOPS.find((t) => t[0] === escolhido);
+      const lista = ordem(chave);
+      const podio = el('ol', { class: 'mc-podio' }, lista.slice(0, 3).map((p, i) => el('li', { class: `lugar${i + 1}` },
+        rosto(p, i ? 56 : 80), el('strong', {}, quem(p)), el('span', { class: 'mc-horas' }, escrever(p[chave])), el('span', { class: 'mc-degrau' }, `${i + 1}º`))));
+      const resto = lista.slice(3);
+      caixa.replaceChildren(el('h2', {}, 'Ranking'), cartoes, el('h3', {}, nome),
+        lista.length ? podio : el('p', { class: 'vazio' }, 'Ninguém pontuou ainda.'),
+        resto.length
+          ? el('ol', { class: 'mc-ranking', start: '4' }, resto.map((p) => el('li', {}, el('span', { class: 'mc-nome' }, rosto(p, 24), quem(p)), el('span', { class: 'mc-barra' }, el('span', { style: `width:${(100 * p[chave]) / lista[0][chave]}%` })), el('span', { class: 'mc-horas' }, escrever(p[chave])))))
+          : '');
     };
     desenhar();
     return caixa;

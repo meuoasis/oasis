@@ -206,12 +206,9 @@ body[data-aba=inicio] main { padding-bottom: 48px; }
 .mc-conquistas .goal .mc-icone { border-color: #8fb0ff; }
 .mc-conquistas .challenge .mc-icone { border-color: #c58bff; }
 .mc-icone img { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; }
-.mc-abas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-.mc-abas button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--fio); border-radius: 999px; background: none; color: var(--cinza); font: inherit; cursor: pointer; }
-.mc-abas button[aria-pressed="true"] { border-color: #f4a273; color: #ece8df; }
 .mc-nome { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mc-nome img { flex: none; image-rendering: pixelated; }
-.mc-ranking { margin: 0; padding: 0; list-style: none; counter-reset: mc; }
+.mc-ranking { margin: 0; padding: 0; list-style: none; counter-reset: mc 3; }
 .mc-ranking li { counter-increment: mc; display: grid; grid-template-columns: 32px minmax(0, 220px) minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 48px; border-bottom: 1px solid var(--fio); }
 .mc-ranking li::before { content: counter(mc); color: var(--cinza); font-family: var(--titulo); }
 .mc-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -262,3 +259,23 @@ body[data-aba=inicio] main { padding-bottom: 48px; }
 .mural p { margin: 0; overflow-wrap: anywhere; }
 .mural small { display: block; color: var(--cinza); font-size: .875rem; }
 @media (max-width: 440px) { nav { justify-content: space-between; gap: 8px; font-size: .9375rem; } }
+
+/* ---- ranking: campeões e pódio ---- */
+.mc-campeoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 12px; margin-bottom: 40px; }
+.mc-campeoes button { display: grid; gap: 10px; align-content: start; padding: 16px; text-align: left; background: var(--carta); border: 1px solid var(--fio); border-radius: 12px; color: var(--papel); font: inherit; cursor: pointer; min-width: 0; }
+.mc-campeoes button:hover { border-color: var(--cinza); }
+.mc-campeoes button[aria-pressed="true"] { border-color: var(--quente); box-shadow: inset 0 0 0 1px var(--quente); }
+.mc-titulo { display: flex; align-items: center; gap: 8px; color: var(--cinza); font-size: .875rem; }
+.mc-lider { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mc-lider img, .mc-podio img { image-rendering: pixelated; flex: none; }
+.mc-lider strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-valor { font-family: var(--titulo); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.secao h3 { margin: 0 0 16px; font-family: var(--titulo); font-weight: 400; font-size: 1.5rem; }
+.mc-podio { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; }
+.mc-podio li { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(180px, 32%); min-width: 0; text-align: center; }
+.mc-podio .lugar1 { order: 2; } .mc-podio .lugar2 { order: 1; } .mc-podio .lugar3 { order: 3; }
+.mc-podio strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-degrau { align-self: stretch; display: grid; place-items: center; margin-top: 6px; border-radius: 8px 8px 0 0; background: var(--carta); font-family: var(--titulo); font-size: 1.5rem; border-top: 3px solid var(--cor-lugar); color: var(--cor-lugar); }
+.lugar1 { --cor-lugar: #ffd45e; } .lugar2 { --cor-lugar: #d7dde8; } .lugar3 { --cor-lugar: #d9925a; }
+.lugar1 .mc-degrau { height: 96px; } .lugar2 .mc-degrau { height: 68px; } .lugar3 .mc-degrau { height: 48px; }
+@media (max-width: 560px) { .mc-campeoes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mc-valor { font-size: 1.25rem; } }
