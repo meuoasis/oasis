@@ -397,7 +397,7 @@ window.DADOS = {
   {
    "id": "582591564665323523",
    "nome": "𝚖𝚊𝚝𝚒𝚎𝚠",
-   "avatar": "https://cdn.discordapp.com/avatars/582591564665323523/e77480061129078a794569321ec6afbd.png?size=256",
+   "avatar": "https://cdn.discordapp.com/avatars/582591564665323523/6fac8510c0a086f0b7add0849a8cd11b.png?size=256",
    "medalhas": [
     "maveon-5ixn",
     "oasis-rewind-2023-0oea",
@@ -510,5 +510,17 @@ window.DADOS = {
    "destaques": []
   }
  ],
- "memorias": []
+ "memorias": [
+  {
+   "id": "mydbkxtspv",
+   "nick": "ikzera",
+   "texto": "o dia que o skills achou um vale muito lindo e meteu uma ponte e uma base feita de netherrack",
+   "mundo": "Superfície",
+   "perto": [
+    "TheProSkills"
+   ],
+   "em": 1798827722560,
+   "foto": null
+  }
+ ]
 };
