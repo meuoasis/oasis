@@ -150,7 +150,7 @@ window.DADOS = {
   {
    "id": "1549510859460444300",
    "nome": "tetsu",
-   "avatar": "https://cdn.discordapp.com/avatars/1549510859460444300/6bd797cffabf87d5086c43fddbcb0e4b.png?size=256",
+   "avatar": "https://cdn.discordapp.com/avatars/1549510859460444300/42f8b5cb3e1147ce295cbb5a923d9a4a.png?size=256",
    "medalhas": [
     "brujaria-bdgl",
     "oasis-rewind-2023-0oea",
