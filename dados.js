@@ -397,7 +397,7 @@ window.DADOS = {
   {
    "id": "582591564665323523",
    "nome": "𝚖𝚊𝚝𝚒𝚎𝚠",
-   "avatar": "https://cdn.discordapp.com/avatars/582591564665323523/73a9534f893ea67745c60e2a9170bf54.png?size=256",
+   "avatar": "https://cdn.discordapp.com/avatars/582591564665323523/e77480061129078a794569321ec6afbd.png?size=256",
    "medalhas": [
     "maveon-5ixn",
     "oasis-rewind-2023-0oea",
