@@ -520,7 +520,7 @@ window.DADOS = {
     "TheProSkills"
    ],
    "em": 1798827722560,
-   "foto": null
+   "foto": "mydbkxtspv.png"
   }
  ]
 };
