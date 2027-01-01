@@ -345,7 +345,7 @@ window.DADOS = {
   {
    "id": "428665710818885643",
    "nome": "Gabam",
-   "avatar": "https://cdn.discordapp.com/avatars/428665710818885643/ae40a1d930e4c9249e7c0e7da5ac2c3e.png?size=256",
+   "avatar": "https://cdn.discordapp.com/avatars/428665710818885643/a_53ef89cf302f5ce2529563a120315e8f.png?size=256",
    "medalhas": [
     "role-3-e0pf",
     "role-5-2a2p"
