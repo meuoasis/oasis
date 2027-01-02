@@ -323,7 +323,7 @@ window.DADOS = {
   {
    "id": "408829855627608064",
    "nome": "Fael",
-   "avatar": "https://cdn.discordapp.com/avatars/408829855627608064/c1702b786c299418b48946fdf5d10d12.png?size=256",
+   "avatar": "https://cdn.discordapp.com/avatars/408829855627608064/e2d3da51a5251a70ead827bb511a9eda.png?size=256",
    "medalhas": [
     "brasil-2026-8ou8",
     "brujaria-bdgl",
