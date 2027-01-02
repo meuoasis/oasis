@@ -102,7 +102,59 @@
 
   // ícones do próprio jogo: nem todo item tem textura com o mesmo nome, então tenta algumas
   const TEXTURAS = 'https://assets.mcasset.cloud/26.4.1/assets/minecraft/textures';
+  // o que o jogo desenha em 3D não tem textura de item: é montado com pedaços das texturas dele
+  // (a mesma receita do cartão de conquista do bot). [textura, x, y, largura, altura, destinoX, destinoY, cor?]
+  const pano = (padrao, cor) => [`entity/banner/${padrao}`, 1, 1, 20, 40, 0, 0, cor];
+  const CINZA_CLARO = '#9d9d97', CINZA = '#474f52', PRETO = '#1d1d21';
+  const MONTADOS = {
+    crossbow: [['item/crossbow_standby', 0, 0, 16, 16, 0, 0]],
+    chest: [['entity/chest/normal', 42, 33, 14, 10, 0, 5], ['entity/chest/normal', 42, 14, 14, 5, 0, 0], ['entity/chest/normal', 1, 1, 2, 4, 6, 3]],
+    wither_skeleton_skull: [['entity/skeleton/wither_skeleton', 8, 8, 8, 8, 0, 0]],
+    dragon_head: [['entity/enderdragon/dragon', 128, 46, 16, 16, 0, 0]],
+    shield: [['entity/shield/shield_base_nopattern', 1, 1, 12, 22, 0, 0]],
+    decorated_pot: [['entity/decorated_pot/decorated_pot_side', 4, 0, 8, 4, 3, 0], ['entity/decorated_pot/decorated_pot_side', 1, 0, 14, 16, 0, 4]],
+    red_bed: [['block/red_bed_head_up', 0, 0, 16, 16, 0, 0], ['block/red_bed_foot_up', 0, 0, 16, 16, 0, 16]],
+    dried_ghast: [['block/dried_ghast_hydration_0_north', 0, 0, 16, 16, 0, 0]],
+    respawn_anchor: [['block/respawn_anchor_top', 0, 0, 16, 16, 0, 0]],
+    white_banner: [
+      ['entity/banner/banner_base', 1, 1, 20, 40, 0, 0], pano('base', '#f9fffe'), pano('rhombus', '#169c9c'), pano('stripe_bottom', CINZA_CLARO),
+      pano('stripe_center', CINZA), pano('border', CINZA_CLARO), pano('stripe_middle', PRETO), pano('half_horizontal', CINZA_CLARO),
+      pano('circle', CINZA_CLARO), pano('border', PRETO),
+    ],
+  };
+  const carregar = (p) => new Promise((ok, erro) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = erro;
+    img.src = `${TEXTURAS}/${p}.png`;
+  });
+  function montar(caixinha, pecas) {
+    Promise.all(pecas.map((p) => carregar(p[0]))).then((imagens) => {
+      const tela = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+      const pronta = tela(Math.max(...pecas.map((p) => p[5] + p[3])), Math.max(...pecas.map((p) => p[6] + p[4])));
+      const g = pronta.getContext('2d');
+      pecas.forEach(([, x, y, w, h, dx, dy, cor], i) => {
+        const peca = tela(w, h);
+        const q = peca.getContext('2d');
+        q.drawImage(imagens[i], x, y, w, h, 0, 0, w, h);
+        if (cor) {
+          q.globalCompositeOperation = 'multiply';
+          q.fillStyle = cor;
+          q.fillRect(0, 0, w, h);
+          q.globalCompositeOperation = 'destination-in';
+          q.drawImage(imagens[i], x, y, w, h, 0, 0, w, h);
+        }
+        g.drawImage(peca, dx, dy);
+      });
+      caixinha.replaceChildren(pronta);
+    }, () => {}); // sem a textura, fica a estrela
+  }
   function icone(el, nome) {
+    if (Object.hasOwn(MONTADOS, nome ?? '')) {
+      const montada = el('span', { class: 'mc-icone', 'aria-hidden': 'true' }, '★');
+      montar(montada, MONTADOS[nome]);
+      return montada;
+    }
     const caminhos = nome ? [`item/${nome}`, `block/${nome}`, `block/${nome}_front`, `block/${nome}_side`, `block/${nome}_top`, `item/${nome}_00`] : [];
     const caixinha = el('span', { class: 'mc-icone', 'aria-hidden': 'true' }, '★');
     const img = el('img', { alt: '', loading: 'lazy' });

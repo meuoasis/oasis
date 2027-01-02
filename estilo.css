@@ -205,7 +205,7 @@ body[data-aba=inicio] main { padding-bottom: 48px; }
 .mc-icone { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 1px solid #7fe0a0; border-radius: 4px; color: var(--cinza); }
 .mc-conquistas .goal .mc-icone { border-color: #8fb0ff; }
 .mc-conquistas .challenge .mc-icone { border-color: #c58bff; }
-.mc-icone img { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; }
+.mc-icone img, .mc-icone canvas { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; }
 .mc-nome { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mc-nome img { flex: none; image-rendering: pixelated; }
 .mc-ranking { margin: 0; padding: 0; list-style: none; counter-reset: mc 3; }
